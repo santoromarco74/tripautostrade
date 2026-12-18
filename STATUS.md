@@ -1,7 +1,7 @@
 # STATUS.md — Stato del progetto e ripartenza
 
 > Documento di handoff per la prossima sessione di sviluppo.
-> Ultimo aggiornamento: 24 ottobre 2026. Leggere insieme a `CLAUDE.md` (regole tecniche).
+> Ultimo aggiornamento: 18 dicembre 2026. Leggere insieme a `CLAUDE.md` (regole tecniche).
 
 ---
 
@@ -13,10 +13,10 @@ Lo stato verificato oggi direttamente su Supabase e Play:
 
 | Cosa | Stato |
 |---|---|
-| Progetto Supabase `gkyahazhuvtiqersqlmh` | ⚠️ **IN PAUSA al 18/12** (keep-alive rosso dal 02/12). Il keep-alive ogni 3 giorni non bastava: in pausa il 19/11 e il 02/12, 3-4 giorni dopo un ping riuscito. Dal 18/12 il job fa 3 query ogni 6 ore; va comunque riattivato a mano dalla dashboard |
+| Progetto Supabase `gkyahazhuvtiqersqlmh` | ✅ **Riattivato il 18/12** dopo la pausa del 02/12. Il keep-alive ogni 3 giorni non bastava (in pausa il 19/11 e il 02/12, 3-4 giorni dopo un ping riuscito): dal 18/12 fa 3 query ogni 6 ore, primo run manuale verde |
 | Aree di servizio | **2720** (conferma definitiva: "oltre 2.700" in `listing.md` è corretto) |
-| Recensioni nel DB | ⚠️ **0** |
-| Profili | 3, tutti con `full_name` valorizzato |
+| Recensioni nel DB | ⚠️ **2** visibili al 18/12 (erano 0 al 24/10): ancora poche per revisore e screenshot |
+| Profili | 3 (invariati al 18/12), tutti con `full_name` valorizzato |
 | Tester closed testing | ⚠️ **4 su 12 richiesti** |
 
 ### 🔴 I due problemi che bloccano il lancio
@@ -33,10 +33,11 @@ sequenza corretta (prima il gruppo Google, poi l'opt-in), e `invito-tester.md` �
 iscriversi* impostato su "Chiunque può iscriversi" (o "chiedere di iscriversi"). Se resta su "Solo
 utenti invitati", il bottone sulla landing continua a non servire a nulla.
 
-**2. Il database è vuoto di contenuti.** Zero recensioni significa che il revisore Google aprirebbe
-un'app senza nulla da leggere, e che lo scatto della lista recensioni previsto in
-`screenshot-guide.md` non è realizzabile. I 4 tester attuali hanno installato ma non si sono
-registrati (3 profili) e non hanno recensito. Convincere loro a scrivere qualche recensione vera
+**2. Il database è quasi vuoto di contenuti.** Al 18/12 ci sono **2 recensioni** (al 24/10 erano
+zero), scritte dagli account già esistenti: i profili sono ancora 3. È un inizio, ma con 2
+recensioni su 2720 aree il revisore Google quasi certamente aprirebbe aree senza nulla da leggere, e
+lo scatto della lista recensioni previsto in `screenshot-guide.md` resta debole. Convincere i
+tester a scrivere qualche recensione vera, magari concentrata su poche aree molto frequentate,
 risolve questo problema indipendentemente da quota 12.
 
 ### 📦 Sessione 29 luglio — l'app è navigabile senza account
