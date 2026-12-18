@@ -1,29 +1,46 @@
 name: Supabase keep-alive
 
-# Il piano free di Supabase mette in pausa il progetto dopo 7 giorni di bassa
-# attività. Una query reale al database ogni 3 giorni lo tiene attivo.
+# Il piano free di Supabase mette in pausa il progetto quando riceve "troppo
+# poca attività sul database" in una settimana. Supabase non dice quanta ne
+# serve: la FAQ parla di "qualche richiesta al giorno", senza garanzie.
 #
-# Il job PREVIENE la pausa, non la annulla: se il progetto è già in pausa la
-# query fallisce, il job diventa rosso (GitHub avvisa via email) e il progetto
-# va riattivato a mano dalla dashboard Supabase.
+# Storia: dal 07/11 al 18/12/2026 il job faceva UNA query ogni 3 giorni.
+# Il progetto è andato in pausa due volte lo stesso, 3-4 giorni dopo un ping
+# riuscito (16/11 → 19/11, 28/11 → 02/12): una query ogni 3 giorni non basta.
+# Ora sono tre query reali, su tre tabelle, ogni 6 ore.
+#
+# Il job PREVIENE la pausa, non la annulla: se il progetto è già in pausa il
+# sottodominio smette di risolversi (curl exit 6), il job diventa rosso
+# (GitHub avvisa via email) e il progetto va riattivato a mano dalla dashboard.
 on:
   schedule:
-    - cron: '17 6 */3 * *' # ogni 3 giorni alle 06:17 UTC
+    - cron: '23 */6 * * *' # 00:23, 06:23, 12:23, 18:23 UTC (GitHub può ritardare)
   workflow_dispatch: # avvio manuale dalla tab Actions
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Query su service_areas
+      - name: Query su service_areas, reviews, profiles
         env:
           # Chiave publishable: pubblica per design, la stessa di lib/supabase.ts.
-          # La lettura di service_areas è consentita ad anon dalla RLS.
+          # La lettura delle tre tabelle è consentita ad anon dalla RLS.
           SUPABASE_URL: https://gkyahazhuvtiqersqlmh.supabase.co
           SUPABASE_KEY: sb_publishable_4iee5t_pvQt5ZMGOnkcuWA_CENLTuFZ
         run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
-            "$SUPABASE_URL/rest/v1/service_areas?select=id&limit=1" \
-            -H "apikey: $SUPABASE_KEY")
-          echo "HTTP $status"
-          test "$status" = "200"
+          set +e
+          fail=0
+          for path in 'service_areas?select=id&limit=1' \
+                      'reviews?select=id&limit=1' \
+                      'profiles?select=id&limit=1'; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
+              "$SUPABASE_URL/rest/v1/$path" -H "apikey: $SUPABASE_KEY")
+            rc=$?
+            if [ "$rc" -eq 6 ]; then
+              echo "::error::Il sottodominio Supabase non si risolve: il progetto è IN PAUSA. Riattivalo dalla dashboard (Restore project)."
+              exit 1
+            fi
+            echo "$path -> HTTP $status (curl exit $rc)"
+            [ "$status" = "200" ] || fail=1
+          done
+          exit $fail
