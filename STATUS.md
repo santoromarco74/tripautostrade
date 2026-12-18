@@ -13,7 +13,7 @@ Lo stato verificato oggi direttamente su Supabase e Play:
 
 | Cosa | Stato |
 |---|---|
-| Progetto Supabase `gkyahazhuvtiqersqlmh` | `ACTIVE_HEALTHY` al 24/10, ma **va in pausa ogni 7 giorni** di inattività (riattivato a mano da Marco) → keep-alive aggiunto il 07/11, vedi sotto |
+| Progetto Supabase `gkyahazhuvtiqersqlmh` | ⚠️ **IN PAUSA al 18/12** (keep-alive rosso dal 02/12). Il keep-alive ogni 3 giorni non bastava: in pausa il 19/11 e il 02/12, 3-4 giorni dopo un ping riuscito. Dal 18/12 il job fa 3 query ogni 6 ore; va comunque riattivato a mano dalla dashboard |
 | Aree di servizio | **2720** (conferma definitiva: "oltre 2.700" in `listing.md` è corretto) |
 | Recensioni nel DB | ⚠️ **0** |
 | Profili | 3, tutti con `full_name` valorizzato |
@@ -99,7 +99,7 @@ Gli script SQL sono nel repo ma vanno **eseguiti in Supabase SQL Editor** se non
 - **"Leaked password protection"**: richiede piano Supabase **Pro** (warning Advisor accettato su free)
 - **Su Play**: aggiungere il SHA-1 di **Play App Signing** alle restrizioni chiave Maps (Google ri-firma l'AAB)
 - **~1900 aree** con nome generico "Area di servizio" (limite OSM)
-- **Supabase free**: va in pausa dopo 7 giorni di bassa attività. Dal 07/11 il workflow `.github/workflows/supabase-keepalive.yml` fa una query reale ogni 3 giorni per prevenirlo. Il job **previene** la pausa ma non la annulla: se è già in pausa il job diventa rosso (email da GitHub) e il progetto va riattivato dalla dashboard. ⚠️ GitHub disattiva i workflow programmati dei repo pubblici dopo 60 giorni senza commit (manda prima un'email): in quel caso basta riattivarlo dalla tab Actions
+- **Supabase free**: va in pausa dopo 7 giorni di bassa attività. Il workflow `.github/workflows/supabase-keepalive.yml` fa 3 query reali (service_areas, reviews, profiles) ogni 6 ore. La prima versione (07/11, una query ogni 3 giorni) non è bastata: progetto in pausa il 19/11 e il 02/12 nonostante ping riusciti 3-4 giorni prima. Supabase non pubblica la soglia ("qualche richiesta al giorno", senza garanzie): **l'unica garanzia è il piano Pro**, o traffico reale degli utenti dopo il lancio. Il job **previene** la pausa ma non la annulla: se è già in pausa il job diventa rosso (email da GitHub) e il progetto va riattivato dalla dashboard. ⚠️ GitHub disattiva i workflow programmati dei repo pubblici dopo 60 giorni senza commit (manda prima un'email): in quel caso basta riattivarlo dalla tab Actions
 
 ### 🎯 Prossimi passi
 1. **Google Play passo 3** — ✅ documentazione pronta, ora è lavoro in console: seguire `assets/store/play-checklist.md` dall'inizio. Il collo di bottiglia è la **verifica identità** (2-7 giorni), da avviare subito; poi 12+ tester per 14 giorni. Gli **screenshot** sono l'unico asset che deve venire dal telefono (`screenshot-guide.md`)
