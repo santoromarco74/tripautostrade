@@ -116,8 +116,8 @@ L'app è **distribuita e operativa** su dispositivi reali. Tutta la filiera è v
 
 - **App su Google Play**: accettata (28/12/2026) → https://play.google.com/store/apps/details?id=com.santoromarco74.tripautostrade
 - **Landing page**: rifatta da zero il 28/12, sorgente in `web/`, caricata su **vhosting** (cPanel, cartella `tripautostrade.it`). Anteprima: https://tripautostrade.it.algorastudio.it/
-  - ⚠️ **Passaggio dominio da fare**: finché il DNS punta a GitHub, `tripautostrade.it` mostra ancora la vecchia landing da `docs/`. Il DNS attivo è su `dns1-5.vhosting-it.com` (area clienti vhosting), **non** nella zona del cPanel. Servono: A `@` → `185.116.60.18` al posto dei 4 record GitHub; CNAME `www` → `tripautostrade.it`. Non toccare MX, TXT, CAA
-  - Dopo il DNS: avviare AutoSSL e verificare HTTPS su tutte le pagine; solo allora rimuovere `docs/` e spegnere GitHub Pages
+  - ⚠️ **Passaggio dominio da fare**: la zona DNS nel cPanel è già corretta (A → `185.116.60.18`, `www`, posta), ma il dominio usa i nameserver `dns1-5.vhosting-it.com`, che servono un'altra zona con i record di GitHub. Vanno impostati i nameserver degli altri domini dell'account: `andromeda.vhosting-it.com` e `sdns1-4.vhosting-it.com`. Nessun record da modificare
+  - Dopo il cambio dei nameserver: avviare AutoSSL e verificare HTTPS su tutte le pagine; solo allora rimuovere `docs/` e spegnere GitHub Pages
   - `privacy.html`, `elimina-account.html` e `reset-password.html` sono in `web/` agli stessi indirizzi: li usano Google Play e l'app, non vanno spostati
 - **Download**: bottone e QR puntano a `releases/latest/download/tripautostrade.apk` — le release future con quel nome file aggiornano la landing da sole
 - **Release corrente**: `v1.1.0` su GitHub Releases (APK preview EAS)
