@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TripAutostrade — La prossima sosta, scelta bene</title>
+  <meta name="description" content="Oltre 2.700 aree di servizio delle autostrade italiane su una mappa, con recensioni e pagelle di chi ci si è fermato davvero. Gratis e senza pubblicità, su Google Play.">
+  <link rel="canonical" href="https://tripautostrade.it/">
+  <meta name="theme-color" content="#0B3B33">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="TripAutostrade">
+  <meta property="og:title" content="TripAutostrade — La prossima sosta, scelta bene">
+  <meta property="og:description" content="Le aree di servizio delle autostrade italiane, recensite da chi viaggia. Gratis su Google Play.">
+  <meta property="og:url" content="https://tripautostrade.it/">
+  <meta property="og:image" content="https://tripautostrade.it/assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="assets/fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "TripAutostrade",
+    "operatingSystem": "Android 7.0+",
+    "applicationCategory": "TravelApplication",
+    "inLanguage": "it",
+    "url": "https://tripautostrade.it/",
+    "downloadUrl": "https://play.google.com/store/apps/details?id=com.santoromarco74.tripautostrade",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
+
+  <style>
+    @font-face {
+      font-family: "Overpass";
+      src: url("assets/fonts/overpass-latin-wght-normal.woff2") format("woff2-variations"),
+           url("assets/fonts/overpass-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      /* Palette dell'app (constants/Colors.ts) + il verde scuro dei cartelli autostradali */
+      --primary: #00695C;
+      --primary-dark: #004D40;
+      --sign: #0B3B33;
+      --sign-deep: #072A24;
+      --accent: #FFC107;
+      --accent-ink: #3A2A00;
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --text-secondary: #64748B;
+      --border: #E2E8F0;
+      --on-sign: #FFFFFF;
+      --on-sign-soft: rgba(255, 255, 255, .78);
+
+      --radius-card: 16px;
+      --radius-pill: 28px;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, .06);
+      --font-display: "Overpass", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-body: "Overpass", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --wrap: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: inherit; }
+    h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; margin: 0; letter-spacing: -.01em; }
+    p { margin: 0; }
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .skip { position: absolute; left: 16px; top: -60px; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 10px; font-weight: 800; z-index: 20; }
+    .skip:focus { top: 12px; }
+
+    /* ── Bottoni ─────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-family: var(--font-display); font-weight: 800; font-size: 1.05rem;
+      text-decoration: none; border-radius: var(--radius-pill);
+      padding: 15px 28px 13px; line-height: 1.1;
+      transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+    }
+    .btn svg { flex: 0 0 auto; }
+    .btn-play { background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 24px rgba(0, 0, 0, .28); }
+    .btn-play:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .32); }
+    .btn-play small { display: block; font-weight: 600; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; opacity: .8; margin-bottom: 2px; }
+    .btn-ghost { color: var(--on-sign); border: 2px solid rgba(255, 255, 255, .45); padding: 13px 24px 11px; }
+    .btn-ghost:hover { border-color: #fff; background: rgba(255, 255, 255, .08); }
+
+    /* ── Barra in alto ───────────────────────────────────────── */
+    .topbar { background: var(--sign-deep); color: var(--on-sign); }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; letter-spacing: .01em; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .topnav { display: flex; align-items: center; gap: 22px; font-weight: 700; font-size: .95rem; }
+    .topnav a { text-decoration: none; color: var(--on-sign-soft); }
+    .topnav a:hover { color: #fff; }
+    .topnav .nav-play { color: var(--accent-ink); background: var(--accent); padding: 8px 16px 6px; border-radius: 20px; }
+    .topnav .nav-play:hover { color: var(--accent-ink); }
+    @media (max-width: 720px) { .topnav .nav-link { display: none; } }
+
+    /* ── Hero: un cartello autostradale ──────────────────────── */
+    .hero {
+      background:
+        radial-gradient(1200px 600px at 85% -10%, rgba(0, 105, 92, .55), transparent 60%),
+        linear-gradient(180deg, var(--sign-deep) 0%, var(--sign) 100%);
+      color: var(--on-sign);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero .wrap {
+      display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center;
+      padding-top: 64px; padding-bottom: 96px;
+    }
+    .sign-label {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 2px solid rgba(255, 255, 255, .85); border-radius: 10px;
+      padding: 6px 12px 4px; font-family: var(--font-display); font-weight: 800;
+      font-size: .82rem; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .sign-label .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .hero h1 { font-size: clamp(2.6rem, 6.2vw, 4.6rem); font-weight: 900; margin: 22px 0 20px; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero .lead { font-size: clamp(1.08rem, 1.8vw, 1.28rem); color: var(--on-sign-soft); max-width: 34ch; }
+    .hero .lead strong { color: #fff; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+    .hero-meta { margin-top: 18px; font-size: .9rem; color: var(--on-sign-soft); display: flex; flex-wrap: wrap; gap: 4px 18px; }
+    .hero-meta span + span::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin: 0 12px 2px -10px; vertical-align: middle; }
+
+    .hero-visual { position: relative; justify-self: center; }
+    .phone {
+      width: 290px; aspect-ratio: 540 / 1083; border-radius: 40px; padding: 10px;
+      background: #0E1513; box-shadow: 0 30px 60px rgba(0, 0, 0, .45), inset 0 0 0 2px #2A3532;
+    }
+    .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 31px; }
+    .hero-visual .phone { transform: rotate(3deg); }
+
+    /* Pannello stile "Area di servizio a 1,7 km" */
+    .exit-sign {
+      position: absolute; left: -110px; bottom: 70px;
+      background: var(--primary); color: #fff;
+      border: 3px solid #fff; outline: 3px solid var(--primary);
+      border-radius: 12px; padding: 12px 16px 10px; width: 210px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, .35);
+      font-family: var(--font-display); transform: rotate(-4deg);
+    }
+    .exit-sign .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .exit-sign .name { font-weight: 800; font-size: 1.02rem; line-height: 1.15; }
+    .exit-sign .km { font-weight: 900; font-size: 1.5rem; white-space: nowrap; }
+    .exit-sign .km span { font-size: .9rem; }
+    .exit-sign .icons { display: flex; gap: 8px; margin-top: 8px; }
+    .exit-sign .icons span { width: 26px; height: 26px; border-radius: 6px; background: #fff; color: var(--primary); display: grid; place-items: center; }
+    .exit-sign .stars { color: var(--accent); letter-spacing: 2px; font-size: .95rem; margin-top: 6px; }
+
+    /* Striscia di mezzeria */
+    .lane { height: 6px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .85) 0 46px, transparent 46px 86px); opacity: .5; }
+    .hero .lane { position: absolute; left: 0; right: 0; bottom: 36px; }
+
+    @media (max-width: 900px) {
+      .hero .wrap { grid-template-columns: 1fr; gap: 56px; padding-top: 44px; padding-bottom: 88px; }
+      .hero-visual { justify-self: center; }
+      .exit-sign { left: -70px; bottom: 40px; width: 190px; }
+    }
+    @media (max-width: 480px) {
+      .phone { width: 230px; border-radius: 34px; }
+      .phone img { border-radius: 26px; }
+      .exit-sign { left: -40px; width: 172px; padding: 10px 12px 8px; }
+      .exit-sign .km { font-size: 1.25rem; }
+      .btn { width: 100%; justify-content: center; }
+    }
+
+    /* ── Numeri ──────────────────────────────────────────────── */
+    .numbers { margin-top: -44px; position: relative; z-index: 2; }
+    .numbers ul {
+      list-style: none; margin: 0; padding: 0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--surface); border-radius: 20px; box-shadow: 0 14px 40px rgba(15, 23, 42, .12);
+      overflow: hidden;
+    }
+    .numbers li { padding: 24px 20px 20px; text-align: center; border-left: 1px solid var(--border); }
+    .numbers li:first-child { border-left: 0; }
+    .numbers b { display: block; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.7rem, 3.4vw, 2.4rem); color: var(--primary); line-height: 1; }
+    .numbers span { display: block; margin-top: 8px; font-size: .92rem; color: var(--text-secondary); line-height: 1.3; }
+    @media (max-width: 720px) {
+      .numbers ul { grid-template-columns: repeat(2, 1fr); }
+      .numbers li:nth-child(3) { border-left: 0; }
+      .numbers li:nth-child(n+3) { border-top: 1px solid var(--border); }
+    }
+
+    /* ── Sezioni ─────────────────────────────────────────────── */
+    section { padding: 96px 0; }
+    .eyebrow { font-family: var(--font-display); font-weight: 800; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); }
+    .section-head { max-width: 640px; margin-bottom: 56px; }
+    .section-head h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; margin-top: 10px; }
+    .section-head p { margin-top: 14px; color: var(--text-secondary); font-size: 1.1rem; }
+
+    /* Funzioni come "uscite" lungo il percorso */
+    .exits { display: grid; gap: 88px; }
+    .exit { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+    .exit:nth-child(even) .exit-media { order: 2; }
+    .exit-media { display: flex; justify-content: center; position: relative; }
+    .exit-media::before {
+      content: ""; position: absolute; inset: 12% 8%; border-radius: 40px;
+      background: linear-gradient(160deg, rgba(0, 105, 92, .14), rgba(0, 105, 92, .04));
+    }
+    .exit-media .phone { position: relative; width: 260px; }
+    .exit-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--primary); color: #fff; border-radius: 8px; border: 2px solid var(--primary);
+      box-shadow: inset 0 0 0 2px #fff; padding: 6px 12px 4px;
+      font-family: var(--font-display); font-weight: 800; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .exit h3 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; margin: 18px 0 14px; }
+    .exit p { color: var(--text-secondary); font-size: 1.08rem; max-width: 46ch; }
+    .exit ul { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .exit li { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px 4px; font-size: .9rem; font-weight: 700; color: var(--text); }
+    @media (max-width: 820px) {
+      .exits { gap: 72px; }
+      .exit { grid-template-columns: 1fr; gap: 32px; }
+      .exit:nth-child(even) .exit-media { order: 0; }
+      .exit-media .phone { width: 230px; }
+    }
+
+    /* Per chi viaggia */
+    .riders { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .rider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .rider { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 24px; background: var(--bg); }
+    .rider .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--primary); color: #fff; display: grid; place-items: center; }
+    .rider h3 { font-size: 1.2rem; font-weight: 800; margin: 16px 0 6px; }
+    .rider p { color: var(--text-secondary); font-size: .98rem; }
+
+    /* Promesse */
+    .promise .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start; }
+    .promise-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .promise-list li { display: grid; grid-template-columns: 40px 1fr; gap: 16px; background: var(--surface); border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-card); }
+    .promise-list .check { width: 40px; height: 40px; border-radius: 50%; background: rgba(0, 105, 92, .1); color: var(--primary); display: grid; place-items: center; }
+    .promise-list strong { display: block; font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 2px; }
+    .promise-list span { color: var(--text-secondary); font-size: .98rem; }
+    .levels { margin-top: 28px; border-radius: var(--radius-card); padding: 22px; background: var(--sign); color: var(--on-sign); }
+    .levels p { color: var(--on-sign-soft); font-size: .98rem; }
+    .levels .ladder { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-family: var(--font-display); font-weight: 800; font-size: .92rem; }
+    .levels .ladder span { background: rgba(255, 255, 255, .1); border-radius: 20px; padding: 6px 12px 4px; }
+    .levels .ladder span.top { background: var(--accent); color: var(--accent-ink); }
+    .levels .ladder span.arrow { background: none; padding: 0; color: var(--accent); }
+    @media (max-width: 820px) { .promise .wrap { grid-template-columns: 1fr; gap: 32px; } }
+
+    /* Arrivo */
+    .finale { background: linear-gradient(180deg, var(--sign) 0%, var(--sign-deep) 100%); color: var(--on-sign); position: relative; overflow: hidden; }
+    .finale .lane { position: absolute; left: 0; right: 0; top: 36px; }
+    .finale .wrap { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: center; }
+    .finale h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 900; }
+    .finale p { color: var(--on-sign-soft); margin-top: 16px; font-size: 1.12rem; max-width: 42ch; }
+    .finale .hero-cta { margin-top: 30px; }
+    .qr {
+      justify-self: end; background: #fff; color: var(--text); border-radius: 24px; padding: 22px 22px 18px; text-align: center; width: 260px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, .35);
+    }
+    .qr img { width: 200px; margin: 0 auto; }
+    .qr p { color: var(--text-secondary); font-size: .9rem; margin: 10px 0 0; }
+    @media (max-width: 820px) {
+      .finale .wrap { grid-template-columns: 1fr; }
+      .qr { display: none; } /* da telefono il bottone basta */
+    }
+
+    /* Footer */
+    footer { background: var(--sign-deep); color: var(--on-sign-soft); padding: 40px 0 48px; font-size: .92rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: flex-start; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+    footer a { color: #fff; text-decoration: none; font-weight: 700; }
+    footer a:hover { text-decoration: underline; }
+    footer .apk { margin-top: 10px; font-size: .85rem; }
+    footer .apk a { color: var(--on-sign-soft); font-weight: 600; text-decoration: underline; }
+    .kofi { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink) !important; padding: 9px 18px 7px; border-radius: 22px; }
+    .kofi:hover { text-decoration: none !important; }
+
+    /* Comparsa al scroll, solo se l'utente non ha chiesto meno movimento */
+    @media (prefers-reduced-motion: no-preference) {
+      .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+      .js .reveal.in { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .reveal { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+
+  <!-- Icone SVG riutilizzate -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3.9v16.2c0 .8.9 1.3 1.6.9l13.3-8.1c.6-.4.6-1.4 0-1.8L6.6 3c-.7-.4-1.6.1-1.6.9z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path fill="currentColor" d="M7 2v7a3 3 0 0 0 2 2.8V22h2V11.8A3 3 0 0 0 13 9V2h-1.6v6H10V2H8.6v6H8.4V2zM17 2c-1.7 0-3 2.4-3 6v5h2v9h2V2z"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h13v2h1.5a3.5 3.5 0 0 1 0 7H16.6A6 6 0 0 1 11 17H10a6 6 0 0 1-6-6zm13 4v3h1.5a1.5 1.5 0 0 0 0-3zM3 19h16v2H3z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></symbol>
+    <symbol id="i-van" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2h2.6a2 2 0 0 1 1.7 1l1.4 2.4c.2.3.3.6.3 1V16a2 2 0 0 1-2 2h-.6a3 3 0 0 1-5.8 0H9.4a3 3 0 0 1-5.8 0H4a2 2 0 0 1-2-2zm15 4v3h4.2l-1.7-3zM6.5 16.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm11 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><path fill="currentColor" d="M12 11c3 0 6 4.2 6 7a2.6 2.6 0 0 1-3.4 2.5L12 20l-2.6.5A2.6 2.6 0 0 1 6 18c0-2.8 3-7 6-7zM5.2 7.6c1.2-.4 2.6.6 3.1 2.2.5 1.6 0 3.2-1.2 3.6-1.2.4-2.6-.6-3.1-2.2-.5-1.6 0-3.2 1.2-3.6zm13.6 0c1.2.4 1.7 2 1.2 3.6-.5 1.6-1.9 2.6-3.1 2.2-1.2-.4-1.7-2-1.2-3.6.5-1.6 1.9-2.6 3.1-2.2zM9.6 2.6c1.3 0 2.2 1.5 2.2 3.3S10.9 9.2 9.6 9.2 7.4 7.7 7.4 5.9s.9-3.3 2.2-3.3zm4.8 0c1.3 0 2.2 1.5 2.2 3.3s-.9 3.3-2.2 3.3-2.2-1.5-2.2-3.3.9-3.3 2.2-3.3z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2a4 4 0 0 1 4 4c0 2.6-4 7-4 7S2 8.6 2 6a4 4 0 0 1 4-4zm0 2.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM18 11a4 4 0 0 1 4 4c0 2.6-4 7-4 7s-4-4.4-4-7a4 4 0 0 1 4-4zm0 2.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM9 18h4v2H9a4 4 0 0 1 0-8h1v2H9a2 2 0 0 0 0 4z"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="currentColor" d="M1 5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3h3.6a2 2 0 0 1 1.6.8l2.4 3.2c.3.3.4.7.4 1.2V16a2 2 0 0 1-2 2h-.6a3 3 0 0 1-5.8 0H9.4a3 3 0 0 1-5.8 0H2a1 1 0 0 1-1-1zm14 5v3h5.4l-2.2-3zM6.5 16.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm11 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-8-5.1-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 5.9-8 11-8 11z"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="TripAutostrade, home">
+        <img src="assets/img/icon-192.png" alt="" width="34" height="34">
+        TripAutostrade
+      </a>
+      <nav class="topnav" aria-label="Navigazione principale">
+        <a class="nav-link" href="#funzioni">Funzioni</a>
+        <a class="nav-link" href="#per-chi">Per chi viaggia</a>
+        <a class="nav-link" href="#promesse">Privacy</a>
+        <a class="nav-play" href="https://play.google.com/store/apps/details?id=com.santoromarco74.tripautostrade" rel="noopener">Scarica</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenuto">
+    <section class="hero" aria-labelledby="titolo" style="padding:0">
+      <div class="wrap">
+        <div>
+          <span class="sign-label"><span class="dot" aria-hidden="true"></span> Ora su Google Play</span>
+          <h1 id="titolo">La prossima sosta,<br><em>scelta bene.</em></h1>
+          <p class="lead">Oltre <strong>2.700 aree di servizio</strong> delle autostrade italiane su una mappa, con le recensioni e le pagelle di chi ci si è fermato davvero.</p>
+          <div class="hero-cta">
+            <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.santoromarco74.tripautostrade" rel="noopener">
+              <svg width="26" height="26" aria-hidden="true"><use href="#i-play"/></svg>
+              <span><small>Gratis su</small>Google Play</span>
+            </a>
+            <a class="btn btn-ghost" href="#funzioni">Cosa sa fare</a>
+          </div>
+          <p class="hero-meta"><span>Android 7.0 o superiore</span><span>Niente pubblicità</span><span>Si usa anche senza account</span></p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="phone">
+            <img src="assets/img/mappa-cluster.webp" width="540" height="1083" alt="La mappa dell'app con le aree di servizio raggruppate tra Torino, Genova e Sanremo">
+          </div>
+          <div class="exit-sign" aria-hidden="true">
+            <div class="row"><span class="name">Area di servizio</span><span class="km">1,7<span> km</span></span></div>
+            <div class="stars">★★★★★</div>
+            <div class="icons">
+              <span><svg width="16" height="16"><use href="#i-fork"/></svg></span>
+              <span><svg width="16" height="16"><use href="#i-cup"/></svg></span>
+              <span><svg width="16" height="16"><use href="#i-bolt"/></svg></span>
+              <span><svg width="16" height="16"><use href="#i-paw"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="lane" aria-hidden="true"></div>
+    </section>
+
+    <div class="numbers">
+      <div class="wrap">
+        <ul>
+          <li><b>2.700+</b><span>aree di servizio in tutta Italia</span></li>
+          <li><b>5</b><span>voti nella pagella di ogni area</span></li>
+          <li><b>0</b><span>pubblicità nell'app</span></li>
+          <li><b>0 €</b><span>gratis, senza abbonamenti</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <section id="funzioni" aria-labelledby="funzioni-titolo">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Lungo il percorso</span>
+          <h2 id="funzioni-titolo">Tutto quello che serve prima di mettere la freccia.</h2>
+          <p>Niente più soste al buio: sai cosa trovi prima di uscire, grazie a chi ci è passato prima di te.</p>
+        </div>
+
+        <div class="exits">
+          <article class="exit reveal">
+            <div class="exit-media">
+              <div class="phone"><img src="assets/img/mappa-area.webp" width="540" height="1083" loading="lazy" alt="Scheda di un'area sulla mappa, con i bottoni Naviga e Recensioni"></div>
+            </div>
+            <div>
+              <span class="exit-badge">Uscita 1</span>
+              <h3>Una mappa, tutte le aree.</h3>
+              <p>Oltre 2.700 aree di servizio su una sola mappa. Filtra per marchio o per servizio e, quando hai deciso, un tocco su «Naviga» apre il percorso su Google Maps o su Waze.</p>
+              <ul aria-label="Filtri disponibili"><li>Ristorante</li><li>Bar</li><li>Wi‑Fi</li><li>Docce</li><li>Pet</li><li>Ricarica elettrica</li></ul>
+            </div>
+          </article>
+
+          <article class="exit reveal">
+            <div class="exit-media">
+              <div class="phone"><img src="assets/img/vicino-a-te.webp" width="540" height="1083" loading="lazy" alt="Elenco delle aree più vicine, ordinate per distanza"></div>
+            </div>
+            <div>
+              <span class="exit-badge">Uscita 2</span>
+              <h3>Vicino a te, adesso.</h3>
+              <p>Sei in viaggio e ti serve una sosta? Un tocco e vedi le aree più vicine, in ordine di distanza. La tua posizione serve solo a questo e resta sul telefono.</p>
+            </div>
+          </article>
+
+          <article class="exit reveal">
+            <div class="exit-media">
+              <div class="phone"><img src="assets/img/pagella.webp" width="540" height="1083" loading="lazy" alt="La pagella di un'area: voti per bagni, caffè, prezzi, pulizia e cibo"></div>
+            </div>
+            <div>
+              <span class="exit-badge">Uscita 3</span>
+              <h3>La pagella dell'area.</h3>
+              <p>Non solo stelle: chi si ferma dà un voto a quello che conta davvero in viaggio. Così sai subito se vale la sosta o è meglio tirare dritto fino alla prossima.</p>
+              <ul aria-label="Voci della pagella"><li>Bagni</li><li>Caffè</li><li>Prezzi</li><li>Pulizia</li><li>Cibo</li></ul>
+            </div>
+          </article>
+
+          <article class="exit reveal">
+            <div class="exit-media">
+              <div class="phone"><img src="assets/img/recensioni.webp" width="540" height="1083" loading="lazy" alt="Le recensioni di un'area di servizio con voto e commento"></div>
+            </div>
+            <div>
+              <span class="exit-badge">Uscita 4</span>
+              <h3>Recensioni vere, con le foto.</h3>
+              <p>Racconta com'è andata con un commento e qualche foto, salva le aree che preferisci e metti un like alle recensioni più utili. Aree e recensioni restano consultabili anche senza campo.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="riders" id="per-chi" aria-labelledby="per-chi-titolo">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">Per chi viaggia</span>
+          <h2 id="per-chi-titolo">Ognuno ha la sua sosta ideale.</h2>
+          <p>Dimmi come viaggi e ti dico dove fermarti.</p>
+        </div>
+        <div class="rider-grid">
+          <div class="rider reveal">
+            <span class="ico" aria-hidden="true"><svg width="24" height="24"><use href="#i-bolt"/></svg></span>
+            <h3>Auto elettrica</h3>
+            <p>Trova le aree con le colonnine di ricarica e segnala quelle che mancano.</p>
+          </div>
+          <div class="rider reveal">
+            <span class="ico" aria-hidden="true"><svg width="24" height="24"><use href="#i-van"/></svg></span>
+            <h3>Camper e lunghi viaggi</h3>
+            <p>Filtra le aree con le docce e scopri dove ci si ferma volentieri.</p>
+          </div>
+          <div class="rider reveal">
+            <span class="ico" aria-hidden="true"><svg width="24" height="24"><use href="#i-paw"/></svg></span>
+            <h3>Con il cane in macchina</h3>
+            <p>Trovi subito le aree pet-friendly, per una sgambata senza sorprese.</p>
+          </div>
+          <div class="rider reveal">
+            <span class="ico" aria-hidden="true"><svg width="24" height="24"><use href="#i-truck"/></svg></span>
+            <h3>Pendolari e professionisti</h3>
+            <p>Passi ogni giorno dalle stesse aree? I tuoi voti sono i più preziosi per tutti.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="promise" id="promesse" aria-labelledby="promesse-titolo">
+      <div class="wrap">
+        <div class="section-head reveal" style="margin-bottom:0">
+          <span class="eyebrow">Le nostre promesse</span>
+          <h2 id="promesse-titolo">Un'app che non ti chiede niente in cambio.</h2>
+          <p>TripAutostrade è un progetto indipendente, fatto da chi viaggia per chi viaggia.</p>
+          <div class="levels">
+            <p>Ogni recensione e ogni like ricevuto ti fanno salire di livello:</p>
+            <div class="ladder" aria-label="Livelli della community">
+              <span>Novellino del Casello</span><span class="arrow" aria-hidden="true">→</span><span>Veterano delle Aree di Sosta</span><span class="arrow" aria-hidden="true">→</span><span class="top">Leggenda dell'Asfalto</span>
+            </div>
+          </div>
+        </div>
+        <ul class="promise-list">
+          <li class="reveal"><span class="check" aria-hidden="true"><svg width="22" height="22"><use href="#i-check"/></svg></span><div><strong>Nessuna pubblicità</strong><span>Né banner né video tra una recensione e l'altra.</span></div></li>
+          <li class="reveal"><span class="check" aria-hidden="true"><svg width="22" height="22"><use href="#i-check"/></svg></span><div><strong>La posizione resta sul telefono</strong><span>Serve solo a mostrarti le aree vicine: non viene inviata né salvata.</span></div></li>
+          <li class="reveal"><span class="check" aria-hidden="true"><svg width="22" height="22"><use href="#i-check"/></svg></span><div><strong>Si usa anche senza account</strong><span>Mappa e recensioni sono aperte a tutti. L'account serve solo per scrivere, mettere like e salvare i preferiti.</span></div></li>
+          <li class="reveal"><span class="check" aria-hidden="true"><svg width="22" height="22"><use href="#i-check"/></svg></span><div><strong>I tuoi dati li controlli tu</strong><span>Puoi eliminare l'account e tutti i dati collegati in qualsiasi momento, direttamente dall'app. <a href="privacy.html">Leggi la privacy policy</a>.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="finale" aria-labelledby="finale-titolo">
+      <div class="lane" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="reveal">
+          <h2 id="finale-titolo">Buon viaggio.<br>E buona sosta.</h2>
+          <p>Scaricala prima di partire: la prossima area di servizio potrebbe essere quella giusta. E se ti fermi, lascia il tuo voto per chi viene dopo di te.</p>
+          <div class="hero-cta">
+            <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.santoromarco74.tripautostrade" rel="noopener">
+              <svg width="26" height="26" aria-hidden="true"><use href="#i-play"/></svg>
+              <span><small>Gratis su</small>Google Play</span>
+            </a>
+          </div>
+        </div>
+        <div class="qr reveal">
+          <img src="assets/img/qr-play.png" width="200" height="200" loading="lazy" alt="QR code che apre TripAutostrade su Google Play">
+          <p>Sei al computer? Inquadra il codice con il telefono.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        <a class="brand" href="./"><img src="assets/img/icon-192.png" alt="" width="34" height="34"> TripAutostrade</a>
+        <p style="margin-top:10px">Progetto indipendente di Marco Santoro.</p>
+        <p class="apk">Non hai Google Play? <a href="https://github.com/santoromarco74/tripautostrade/releases/latest/download/tripautostrade.apk">Scarica l'APK</a> (senza aggiornamenti automatici).</p>
+      </div>
+      <div>
+        <nav aria-label="Link utili">
+          <a href="privacy.html">Privacy policy</a>
+          <a href="elimina-account.html">Eliminazione account</a>
+          <a href="https://github.com/santoromarco74/tripautostrade" rel="noopener">Codice sorgente</a>
+        </nav>
+        <p style="margin-top:18px"><a class="kofi" href="https://ko-fi.com/tripautostrade" rel="noopener"><svg width="16" height="16" aria-hidden="true"><use href="#i-heart"/></svg> Sostieni il progetto</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Comparsa morbida delle sezioni: senza JS (o con meno movimento) tutto resta visibile.
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.documentElement.classList.add('js');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>
