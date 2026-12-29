@@ -33,8 +33,8 @@ il testo delle istruzioni (sotto).
 
 #### Come creare l'account del revisore
 
-⚠️ **Non usare un indirizzo `@tripautostrade.it`**: il dominio punta a GitHub Pages e **non ha
-hosting email**, quindi non riceverebbe la mail di conferma. Senza conferma il login non funziona —
+⚠️ **Non usare un indirizzo `@tripautostrade.it`**: sul dominio **non ci sono
+caselle email attive**, quindi non riceverebbe la mail di conferma. Senza conferma il login non funziona —
 dopo la registrazione l'app mostra "Controlla la tua email per confermare l'account".
 
 **Opzione A — registrazione dall'app con alias Gmail (consigliata).** Apri l'app (non serve più

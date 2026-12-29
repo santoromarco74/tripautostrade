@@ -64,7 +64,7 @@ Tutta la documentazione per la console è pronta in `assets/store/`, compilata d
 
 **Tre problemi reali trovati e risolti nel codice:**
 1. **Campo Nome mancante in registrazione** — vedi però la correzione importante nella sessione del 29/07 sopra: il fix qui descritto non era mai attivo in produzione.
-2. **Pagina di eliminazione account assente** — Play la esige come URL pubblico per le app con registrazione. Creata `docs/elimina-account.html`, collegata da landing e privacy.
+2. **Pagina di eliminazione account assente** — Play la esige come URL pubblico per le app con registrazione. Creata `elimina-account.html` (ora in `web/`), collegata da landing e privacy.
 3. **`app.json` → `name` era `tripautostrade`** minuscolo: è l'etichetta sotto l'icona nel launcher. Corretto in `TripAutostrade` (⚠️ proprietà nativa, richiede una build, non passa da `eas update`).
 
 **Il listing dichiarava "~637 aree"** contro le ~2809 reali: corretto in "oltre 2.800", ma **da confermare** con `select count(*) from service_areas;` prima di pubblicare.
@@ -79,20 +79,20 @@ Approccio scelto (25/07): **astrazione del provider + OSRM adesso, innesto Googl
 > ⚠️ Quando si implementa: partenza e destinazione escono dal dispositivo verso un server terzo, quindi la risposta "Posizione → non raccolta" del modulo Sicurezza dei dati **cambia**. Rileggere `assets/store/data-safety.md` prima di pubblicare quella feature.
 
 ### ✅ TUTTO IL CODICE È IN MAIN (via PR #35, #40, #41, #42, #43, #44 + la PR di questa sessione)
-- **Google Play passi 1-2-5**: privacy (`docs/privacy.html`), eliminazione account (`delete-account`), store listing (`assets/store/`), materiali tester (`assets/store/invito-tester.md`) + sezione "Diventa tester" sulla landing
+- **Google Play passi 1-2-5**: privacy (`web/privacy.html`), eliminazione account (`delete-account`), store listing (`assets/store/`), materiali tester (`assets/store/invito-tester.md`) + sezione "Diventa tester" sulla landing
 - **Bug risolti**: like, notifiche push (FCM V1), scelta navigatore Maps/Waze
 - **Sicurezza — pentest 11/11** (`scripts/security_pentest.mjs`): RLS ovunque, `points` non scrivibile, `push_token` non leggibile, storage upload solo autenticati; `notify-like` protetto con secret
 - **Moderazione UGC completa**: segnalazioni + auto-nascondi a 3 segnalatori + notifica admin (`notify-report`) + **blocco/sblocco utenti** (Play E App Store ok)
 - **Pagelle aree** (🚻☕💶🧼🍽️, `constants/pagelle.ts`), **Area della settimana** (`scripts/editorial.sql` + banner Home), **Tip jar Ko-fi** attivo
 - **Deduplica aree**: 3024 → ~2809 (1° passaggio); 2° passaggio "Area di" in `service_areas_dedup.sql` (regex estesa, soglia 1 km)
-- **Dominio**: `docs/CNAME` = tripautostrade.it; link in-app aggiornati
+- **Dominio**: tripautostrade.it; link in-app aggiornati
 
 ### ⚠️ DA ESEGUIRE / VERIFICARE (dashboard, DNS — fuori dal repo)
 Gli script SQL sono nel repo ma vanno **eseguiti in Supabase SQL Editor** se non già fatto. Stato noto:
 - ✅ eseguiti e verificati: `review_moderation.sql`, `blocked_users.sql`, dedup 1° passaggio
 - ❓ **da confermare/eseguire**: `supabase_advisor_fixes.sql`, `review_pagelle.sql`, `editorial.sql`, `service_areas_dedup.sql` (2° passaggio "Area di"), `security_rls.sql`/`storage_security.sql` (dovrebbero essere già fatti dai test sicurezza)
 - **`notify-report`**: deploy Edge Function + secrets `ADMIN_USER_ID` (id profilo Marco) + `NOTIFY_REPORT_SECRET` + webhook su `review_reports` con header `x-webhook-secret`
-- **Dominio tripautostrade.it** — 3 passi manuali: (1) DNS 4 record A apex → 185.199.108/109/110/111.153; (2) GitHub → Settings → Pages → custom domain + Enforce HTTPS; (3) **Supabase → Auth → Redirect URLs**: aggiungi `https://tripautostrade.it/reset-password.html` (senza questo il reset password si rompe)
+- **Dominio tripautostrade.it** — DNS e HTTPS ora su vhosting (vedi §1); resta da confermare **Supabase → Auth → Redirect URLs**: aggiungi `https://tripautostrade.it/reset-password.html` (senza questo il reset password si rompe)
 - **`eas update --channel preview --platform android`** per distribuire tutto il JS (UI, pagelle, moderazione, blocco, area settimana, link dominio) agli utenti
 - Impostare la prima "Area della settimana" (istruzioni in `scripts/editorial.sql`)
 
@@ -117,14 +117,14 @@ L'app è **distribuita e operativa** su dispositivi reali. Tutta la filiera è v
 - **App su Google Play**: accettata (28/12/2026) → https://play.google.com/store/apps/details?id=com.santoromarco74.tripautostrade
 - **Landing page**: rifatta da zero il 28/12, sorgente in `web/`, caricata su **vhosting** (cPanel, cartella `tripautostrade.it`). Anteprima: https://tripautostrade.it.algorastudio.it/
   - ✅ **Dominio passato a vhosting** (28/12): nameserver `andromeda` + `sdns1-4.vhosting-it.com`, quindi il DNS si modifica dalla zona nel cPanel. HTTPS attivo dal 29/12 con AutoSSL (Let's Encrypt), rinnovo automatico
-  - Da fare: spegnere GitHub Pages e rimuovere la vecchia landing in `docs/` (non più servita sul dominio)
+  - Vecchia landing rimossa (`docs/`, resta nella storia git). ⚠️ GitHub Pages va spento a mano: Settings → Pages → Source: None
   - `privacy.html`, `elimina-account.html` e `reset-password.html` sono in `web/` agli stessi indirizzi: li usano Google Play e l'app, non vanno spostati
 - **Download**: bottone e QR puntano a `releases/latest/download/tripautostrade.apk` — le release future con quel nome file aggiornano la landing da sole
 - **Release corrente**: `v1.1.0` su GitHub Releases (APK preview EAS)
 - **Aggiornamenti OTA**: EAS Update attivo, canale `preview` — i fix JS/asset si distribuiscono con `eas update --channel preview --platform android --message "..."` (gli utenti li ricevono al secondo riavvio). Build nuova solo per moduli nativi
 - **Notifiche push**: funzionanti (like → push all'autore). Catena: `lib/pushNotifications.ts` → `profiles.push_token` → Database Webhook su `review_likes` → Edge Function `notify-like` → Expo Push/FCM
 - **Crash reporting**: Sentry attivo (DSN in `lib/sentry.ts`); upload sourcemap disattivato via `SENTRY_DISABLE_AUTO_UPLOAD` in `eas.json` (stack trace non simbolizzati — accettato per ora)
-- **Reset password**: link in LoginScreen → email Supabase → `docs/reset-password.html` (redirect URL configurato in Supabase Auth)
+- **Reset password**: link in LoginScreen → email Supabase → `web/reset-password.html` (redirect URL configurato in Supabase Auth)
 - **Database**: **2809 aree di servizio** (deduplicate il 14/07, da 3024; seed OpenStreetMap `scripts/seed_service_areas.sql`, idempotente anche per prossimità). ~1900 hanno ancora nome generico "Area di servizio" (OSM non ne ha uno migliore — vedi §4)
 
 ### Feature dell'app oggi
@@ -146,13 +146,13 @@ L'app è **distribuita e operativa** su dispositivi reali. Tutta la filiera è v
 
 Percorso concordato, in ordine:
 
-1. ✅ **Privacy policy** — fatta: `docs/privacy.html` collegata dal footer della landing e da ProfileScreen. URL per la console Play: https://tripautostrade.it/privacy.html (live dopo il merge su main)
+1. ✅ **Privacy policy** — fatta: `web/privacy.html` collegata dal footer della landing e da ProfileScreen. URL per la console Play: https://tripautostrade.it/privacy.html (live dopo il merge su main)
 2. ✅ **Eliminazione account** — bottone in ProfileScreen con doppia conferma + Edge Function `delete-account` (verifica JWT, poi con service role elimina foto storage, segnalazioni fatte/ricevute, like dati/ricevuti, recensioni, preferiti, profilo, utente auth; poi signOut locale). **Deployata** su Supabase e verificata.
 3. **Account sviluppatore Play** (25 $, verifica identità) — ⚠️ account personali: serve **closed testing con 12+ tester per 14 giorni** prima della produzione; reclutare dai beta tester della landing
 4. **Build AAB**: `eas build --profile production --platform android` (profilo già pronto, autoIncrement attivo)
 5. ✅ **Store listing** — testi pronti in `assets/store/listing.md` (titolo 29/30, breve 72/80, lunga 2215/4000, keyword, categoria Travel & Local); feature graphic 1024×500 in `assets/store/feature-graphic.png` (rigenerabile con `scripts/gen_feature_graphic.py`); icona 512 da `assets/icon.png`. **Mancano solo gli screenshot dal telefono** — shot list e requisiti in `assets/store/screenshot-guide.md`
 6. ✅ **Data safety form + content rating** — risposte pronte in `assets/store/data-safety.md` e `content-rating.md`, da ricopiare in console. Eventuale `eas submit -p android` con service account Play
-7. ✅ **Eliminazione dati via web** — `docs/elimina-account.html` (URL richiesto da Play): `https://tripautostrade.it/elimina-account.html`
+7. ✅ **Eliminazione dati via web** — `web/elimina-account.html` (URL richiesto da Play): `https://tripautostrade.it/elimina-account.html`
 
 ### Checklist sicurezza pre-Play
 - ✅ **`scripts/security_rls.sql` ESEGUITO** (14/07): RLS attivata su `reviews` (era disattivata — chiunque poteva forgiare/modificare recensioni); `points` non più scrivibile dal client (`update_user_points` SECURITY DEFINER, revoke UPDATE su `profiles`, grant solo `push_token`). Verificato.
