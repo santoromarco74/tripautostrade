@@ -116,8 +116,8 @@ L'app è **distribuita e operativa** su dispositivi reali. Tutta la filiera è v
 
 - **App su Google Play**: accettata (28/12/2026) → https://play.google.com/store/apps/details?id=com.santoromarco74.tripautostrade
 - **Landing page**: rifatta da zero il 28/12, sorgente in `web/`, caricata su **vhosting** (cPanel, cartella `tripautostrade.it`). Anteprima: https://tripautostrade.it.algorastudio.it/
-  - ⚠️ **Passaggio dominio da fare**: la zona DNS nel cPanel è già corretta (A → `185.116.60.18`, `www`, posta), ma il dominio usa i nameserver `dns1-5.vhosting-it.com`, che servono un'altra zona con i record di GitHub. Vanno impostati i nameserver degli altri domini dell'account: `andromeda.vhosting-it.com` e `sdns1-4.vhosting-it.com`. Nessun record da modificare
-  - Dopo il cambio dei nameserver: avviare AutoSSL e verificare HTTPS su tutte le pagine; solo allora rimuovere `docs/` e spegnere GitHub Pages
+  - ✅ **Dominio passato a vhosting** (28/12): nameserver `andromeda` + `sdns1-4.vhosting-it.com`, quindi il DNS si modifica dalla zona nel cPanel. HTTPS attivo dal 29/12 con AutoSSL (Let's Encrypt), rinnovo automatico
+  - Da fare: spegnere GitHub Pages e rimuovere la vecchia landing in `docs/` (non più servita sul dominio)
   - `privacy.html`, `elimina-account.html` e `reset-password.html` sono in `web/` agli stessi indirizzi: li usano Google Play e l'app, non vanno spostati
 - **Download**: bottone e QR puntano a `releases/latest/download/tripautostrade.apk` — le release future con quel nome file aggiornano la landing da sole
 - **Release corrente**: `v1.1.0` su GitHub Releases (APK preview EAS)
