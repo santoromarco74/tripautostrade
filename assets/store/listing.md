@@ -19,7 +19,7 @@ TripAutostrade: Aree Servizio
 Le aree di servizio in autostrada: mappa, recensioni, filtri e preferiti
 ```
 
-## Descrizione lunga — 2215/4000
+## Descrizione lunga — 2170/4000
 
 ```
 🛣️ TripAutostrade — le aree di servizio dell'autostrada, raccontate da chi viaggia
@@ -59,7 +59,7 @@ Per famiglie in trasferta, pendolari, camionisti e chiunque passi tempo in autos
 ✅ Nessuna profilazione
 ✅ Android 7.0 o superiore
 
-La app è in beta pubblica: la stiamo migliorando ogni giorno con l'aiuto della community. Il database cresce grazie alle persone che viaggiano e recensiscono — ogni tuo contributo rende migliore la prossima sosta di qualcun altro.
+TripAutostrade cresce con la community: ogni recensione aiuta chi viaggia a scegliere dove fermarsi. Bastano due righe sulla tua sosta per rendere migliore la prossima di qualcun altro.
 
 Scarica TripAutostrade, trova la tua prossima area di servizio e racconta com'è andata. Buon viaggio! 🚗
 ```
