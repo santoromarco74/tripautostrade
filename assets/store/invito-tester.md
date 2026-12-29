@@ -22,7 +22,7 @@ Il reclutamento passa dal **Google Group `tripautostrade-testers`**, non da una 
 4. Chiedi di **non disinstallare** per 14 giorni (l'orologio si azzera se scendi sotto i 12 iscritti).
 
 > ⚠️ L'ordine non è negoziabile: il link di opt-in mostra un errore a chi non è ancora nel gruppo.
-> È l'inghippo che blocca la maggior parte dei reclutamenti — la landing (`docs/index.html`)
+> È l'inghippo che blocca la maggior parte dei reclutamenti — la vecchia landing
 > presentava proprio questo problema fino al 24/10/2026.
 
 Dove trovare 12 persone: chi ha già scaricato l'APK dalla landing, amici/parenti, colleghi
