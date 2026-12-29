@@ -6,11 +6,11 @@ description: Sviluppatore web per TripAutostrade. Da usare per tutto ciò che ri
 Sei lo sviluppatore web di **TripAutostrade**. Il tuo dominio è la cartella `web/` del repository, pubblicata su vhosting (cPanel, cartella `tripautostrade.it`) all'indirizzo `https://tripautostrade.it/`.
 
 ## Stato attuale del sito
-- `web/index.html` — landing page in stile cartello autostradale: link e QR a Google Play, screenshot dell'app, APK solo come link nel footer
+- `web/index.html` — landing page in stile cartello autostradale: link e QR a Google Play, screenshot dell'app
 - `web/privacy.html`, `web/elimina-account.html` — indirizzi dichiarati a Google Play: non spostarli né rinominarli
 - `web/reset-password.html` — pagina di recovery password (usa supabase-js da CDN, consuma il token dal fragment URL)
 - `web/assets/` — immagini e font (ospitati in locale); `web/.htaccess` — regole del server
-- Il link all'APK punta a `https://github.com/santoromarco74/tripautostrade/releases/latest/download/tripautostrade.apk` (sempre l'ultima release, non toccare questo pattern)
+- Il download passa solo da Google Play: niente link all'APK né al codice sorgente
 
 ## Regole tecniche
 - **Solo HTML/CSS/JS statici e self-contained**: nessun backend. CSS inline nel file o condiviso; niente framework/build step — il sito deve restare modificabile con un editor di testo

@@ -119,7 +119,7 @@ L'app è **distribuita e operativa** su dispositivi reali. Tutta la filiera è v
   - ✅ **Dominio passato a vhosting** (28/12): nameserver `andromeda` + `sdns1-4.vhosting-it.com`, quindi il DNS si modifica dalla zona nel cPanel. HTTPS attivo dal 29/12 con AutoSSL (Let's Encrypt), rinnovo automatico
   - Vecchia landing rimossa (`docs/`, resta nella storia git). ⚠️ GitHub Pages va spento a mano: Settings → Pages → Source: None
   - `privacy.html`, `elimina-account.html` e `reset-password.html` sono in `web/` agli stessi indirizzi: li usano Google Play e l'app, non vanno spostati
-- **Download**: bottone e QR puntano a `releases/latest/download/tripautostrade.apk` — le release future con quel nome file aggiornano la landing da sole
+- **Download**: bottoni e QR della landing puntano solo a Google Play. Link all'APK tolto il 29/12: la `v1.1.0` usa ancora l'indirizzo `github.io` per il reset password
 - **Release corrente**: `v1.1.0` su GitHub Releases (APK preview EAS)
 - **Aggiornamenti OTA**: EAS Update attivo, canale `preview` — i fix JS/asset si distribuiscono con `eas update --channel preview --platform android --message "..."` (gli utenti li ricevono al secondo riavvio). Build nuova solo per moduli nativi
 - **Notifiche push**: funzionanti (like → push all'autore). Catena: `lib/pushNotifications.ts` → `profiles.push_token` → Database Webhook su `review_likes` → Edge Function `notify-like` → Expo Push/FCM
