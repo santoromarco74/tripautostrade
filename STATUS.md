@@ -137,7 +137,7 @@ Percorso seguito, tenuto come riferimento:
 2. ✅ **Eliminazione account** — bottone in ProfileScreen con doppia conferma + Edge Function `delete-account` (verifica JWT, poi con service role elimina foto storage, segnalazioni fatte/ricevute, like dati/ricevuti, recensioni, preferiti, profilo, utente auth; poi signOut locale). **Deployata** su Supabase e verificata.
 3. ✅ **Account sviluppatore Play** e closed testing — completati
 4. ✅ **Build AAB**: `eas build --profile production --platform android` (profilo già pronto, autoIncrement attivo)
-5. ✅ **Store listing** — testi pronti in `assets/store/listing.md` (titolo 29/30, breve 72/80, lunga 2215/4000, keyword, categoria Travel & Local); feature graphic 1024×500 in `assets/store/feature-graphic.png` (rigenerabile con `scripts/gen_feature_graphic.py`); icona 512 da `assets/icon.png`. **Mancano solo gli screenshot dal telefono** — shot list e requisiti in `assets/store/screenshot-guide.md`
+5. ✅ **Store listing** — testi pronti in `assets/store/listing.md` (titolo 29/30, breve 72/80, lunga 2170/4000, keyword, categoria Travel & Local); feature graphic 1024×500 in `assets/store/feature-graphic.png` (rigenerabile con `scripts/gen_feature_graphic.py`); icona 512 da `assets/icon.png`. **Mancano solo gli screenshot dal telefono** — shot list e requisiti in `assets/store/screenshot-guide.md`
 6. ✅ **Data safety form + content rating** — risposte pronte in `assets/store/data-safety.md` e `content-rating.md`, da ricopiare in console. Eventuale `eas submit -p android` con service account Play
 7. ✅ **Eliminazione dati via web** — `web/elimina-account.html` (URL richiesto da Play): `https://tripautostrade.it/elimina-account.html`
 
