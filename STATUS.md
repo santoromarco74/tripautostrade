@@ -1,44 +1,30 @@
 # STATUS.md — Stato del progetto e ripartenza
 
 > Documento di handoff per la prossima sessione di sviluppo.
-> Ultimo aggiornamento: 18 dicembre 2026. Leggere insieme a `CLAUDE.md` (regole tecniche).
+> Ultimo aggiornamento: 29 dicembre 2026. Leggere insieme a `CLAUDE.md` (regole tecniche).
 
 ---
 
-## 0. Ripartenza rapida (agg. 24 ottobre 2026)
+## 0. Ripartenza rapida (agg. 29 dicembre 2026)
 
-### 📍 Dove siamo: closed testing avviato, fermo a 4 tester su 12
+### 📍 Dove siamo: app su Google Play, nuovo sito online
 
-Lo stato verificato oggi direttamente su Supabase e Play:
+L'app è stata **accettata su Google Play** (28/12) e la nuova landing è su https://tripautostrade.it/, ospitata da **vhosting** (dettagli in §1). Dati Supabase verificati il 18/12:
 
 | Cosa | Stato |
 |---|---|
 | Progetto Supabase `gkyahazhuvtiqersqlmh` | ✅ **Riattivato il 18/12** dopo la pausa del 02/12. Il keep-alive ogni 3 giorni non bastava (in pausa il 19/11 e il 02/12, 3-4 giorni dopo un ping riuscito): dal 18/12 fa 3 query ogni 6 ore, primo run manuale verde |
 | Aree di servizio | **2720** (conferma definitiva: "oltre 2.700" in `listing.md` è corretto) |
-| Recensioni nel DB | ⚠️ **2** visibili al 18/12 (erano 0 al 24/10): ancora poche per revisore e screenshot |
+| Recensioni nel DB | ⚠️ **2** visibili al 18/12 (erano 0 al 24/10): ancora poche per i nuovi utenti |
 | Profili | 3 (invariati al 18/12), tutti con `full_name` valorizzato |
-| Tester closed testing | ⚠️ **4 su 12 richiesti** |
+| Google Play | ✅ Accettata il 28/12: il closed testing non è più un blocco |
+| Sito e dominio | ✅ Su vhosting con HTTPS; GitHub Pages **spento** il 29/12 |
 
-### 🔴 I due problemi che bloccano il lancio
+### 🟠 Da fare adesso
 
-**1. Mancano 8 tester.** Il requisito Google (account personali) è 12 tester iscritti per 14 giorni
-consecutivi, e il conteggio non parte finché non si arriva a 12.
-
-La causa del blocco a 4 era un **imbuto rotto sulla landing**: il bottone "Entra nel programma
-tester" puntava dritto al link di opt-in di Play, che però **funziona solo per chi è già abilitato**.
-Chiunque altro riceveva un errore. Risolto il 24/10: la landing ora presenta i due passaggi nella
-sequenza corretta (prima il gruppo Google, poi l'opt-in), e `invito-tester.md` è allineato.
-
-⚠️ **Da verificare in Google Groups**: il gruppo `tripautostrade-testers` deve avere *Chi può
-iscriversi* impostato su "Chiunque può iscriversi" (o "chiedere di iscriversi"). Se resta su "Solo
-utenti invitati", il bottone sulla landing continua a non servire a nulla.
-
-**2. Il database è quasi vuoto di contenuti.** Al 18/12 ci sono **2 recensioni** (al 24/10 erano
-zero), scritte dagli account già esistenti: i profili sono ancora 3. È un inizio, ma con 2
-recensioni su 2720 aree il revisore Google quasi certamente aprirebbe aree senza nulla da leggere, e
-lo scatto della lista recensioni previsto in `screenshot-guide.md` resta debole. Convincere i
-tester a scrivere qualche recensione vera, magari concentrata su poche aree molto frequentate,
-risolve questo problema indipendentemente da quota 12.
+1. **Provare il reset password dall'app** (versione Play Store) fino a cambiare davvero la password: con il nuovo sito non è ancora stato provato. Se il link nell'email non apre la pagina giusta, aggiungere `https://tripautostrade.it/reset-password.html` in Supabase → Authentication → URL Configuration → Redirect URLs.
+2. **Play App Signing**: aggiungere il SHA-1 alle restrizioni della chiave Google Maps (vedi "Limiti noti"), se la chiave è già ristretta la mappa può non caricarsi nell'app installata dal Play Store.
+3. **Servono recensioni.** Al 18/12 ce ne sono **2** su 2720 aree: chi installa l'app trova quasi solo aree senza nulla da leggere. Meglio concentrarle su poche aree molto frequentate.
 
 ### 📦 Sessione 29 luglio — l'app è navigabile senza account
 Cambio architetturale: prima `App.tsx` mostrava **solo** `LoginScreen` senza sessione (mappa, recensioni, tutto invisibile finché non si accedeva). Ora si naviga liberamente — mappa, schede area, recensioni, classifica sono pubbliche lato RLS (`security_rls.sql`, mai cambiata: il blocco era solo client-side). Login resta necessario solo per le azioni che scrivono dati: scrivere recensione, like, preferito, segnala/blocca, profilo. Ognuna di queste, se tentata senza sessione, ora reindirizza a Login invece di fallire in silenzio o restare nascosta (`hooks/useRequireAuth.ts`).
@@ -103,7 +89,7 @@ Gli script SQL sono nel repo ma vanno **eseguiti in Supabase SQL Editor** se non
 - **Supabase free**: va in pausa dopo 7 giorni di bassa attività. Il workflow `.github/workflows/supabase-keepalive.yml` fa 3 query reali (service_areas, reviews, profiles) ogni 6 ore. La prima versione (07/11, una query ogni 3 giorni) non è bastata: progetto in pausa il 19/11 e il 02/12 nonostante ping riusciti 3-4 giorni prima. Supabase non pubblica la soglia ("qualche richiesta al giorno", senza garanzie): **l'unica garanzia è il piano Pro**, o traffico reale degli utenti dopo il lancio. Il job **previene** la pausa ma non la annulla: se è già in pausa il job diventa rosso (email da GitHub) e il progetto va riattivato dalla dashboard. ⚠️ GitHub disattiva i workflow programmati dei repo pubblici dopo 60 giorni senza commit (manda prima un'email): in quel caso basta riattivarlo dalla tab Actions
 
 ### 🎯 Prossimi passi
-1. **Google Play passo 3** — ✅ documentazione pronta, ora è lavoro in console: seguire `assets/store/play-checklist.md` dall'inizio. Il collo di bottiglia è la **verifica identità** (2-7 giorni), da avviare subito; poi 12+ tester per 14 giorni. Gli **screenshot** sono l'unico asset che deve venire dal telefono (`screenshot-guide.md`)
+1. ✅ **Google Play** — app accettata il 28/12. Ora contano recensioni e primi utenti (vedi §0)
 2. **Differenziazione**: ✅ pagelle + area della settimana fatte; da fare: **"Dove mi fermo?"** (soste migliori lungo una tratta) — ✅ **routing deciso** (astrazione + OSRM ora, Google pronto; vedi §0), resta da implementare
 3. **Monetizzazione**: tip jar Ko-fi attivo. A scala: ads (AdMob), premium "Plus" (route planner + no-ads via Play Billing/RevenueCat), partnership brand/EV, dati B2B
 4. **iOS** (fattibile, rimandato): `app.json` ha già il blocco iOS; serve profilo iOS in `eas.json`, Apple Maps vs Google, APNs, account Apple 99$/anno, TestFlight. Il "blocca utente" (requisito Apple 1.2) è già fatto
@@ -117,10 +103,11 @@ L'app è **distribuita e operativa** su dispositivi reali. Tutta la filiera è v
 - **App su Google Play**: accettata (28/12/2026) → https://play.google.com/store/apps/details?id=com.santoromarco74.tripautostrade
 - **Landing page**: rifatta da zero il 28/12, sorgente in `web/`, caricata su **vhosting** (cPanel, cartella `tripautostrade.it`). Anteprima: https://tripautostrade.it.algorastudio.it/
   - ✅ **Dominio passato a vhosting** (28/12): nameserver `andromeda` + `sdns1-4.vhosting-it.com`, quindi il DNS si modifica dalla zona nel cPanel. HTTPS attivo dal 29/12 con AutoSSL (Let's Encrypt), rinnovo automatico
-  - Vecchia landing rimossa (`docs/`, resta nella storia git). ⚠️ GitHub Pages va spento a mano: Settings → Pages → Source: None
+  - ✅ **GitHub Pages spento** (29/12) e vecchia landing rimossa (`docs/`, resta nella storia git)
+  - ⚠️ Unire una PR **non** aggiorna più il sito: i file di `web/` vanno caricati a mano su vhosting
   - `privacy.html`, `elimina-account.html` e `reset-password.html` sono in `web/` agli stessi indirizzi: li usano Google Play e l'app, non vanno spostati
 - **Download**: bottoni e QR della landing puntano solo a Google Play. Link all'APK tolto il 29/12: la `v1.1.0` usa ancora l'indirizzo `github.io` per il reset password
-- **Release corrente**: `v1.1.0` su GitHub Releases (APK preview EAS)
+- **Release su GitHub**: `v1.1.0` (APK preview EAS di luglio), non più collegata dal sito
 - **Aggiornamenti OTA**: EAS Update attivo, canale `preview` — i fix JS/asset si distribuiscono con `eas update --channel preview --platform android --message "..."` (gli utenti li ricevono al secondo riavvio). Build nuova solo per moduli nativi
 - **Notifiche push**: funzionanti (like → push all'autore). Catena: `lib/pushNotifications.ts` → `profiles.push_token` → Database Webhook su `review_likes` → Edge Function `notify-like` → Expo Push/FCM
 - **Crash reporting**: Sentry attivo (DSN in `lib/sentry.ts`); upload sourcemap disattivato via `SENTRY_DISABLE_AUTO_UPLOAD` in `eas.json` (stack trace non simbolizzati — accettato per ora)
@@ -142,14 +129,14 @@ L'app è **distribuita e operativa** su dispositivi reali. Tutta la filiera è v
 | CI | GitHub Actions: typecheck su push/PR (`npm ci` + `tsc --noEmit`) |
 | Agenti Claude | `.claude/agents/`: `marketing`, `web-dev`, `social-content` (contesto progetto incorporato) |
 
-## 3. Prossimo obiettivo: Google Play (piano già discusso)
+## 3. Google Play (✅ raggiunto il 28/12/2026)
 
-Percorso concordato, in ordine:
+Percorso seguito, tenuto come riferimento:
 
-1. ✅ **Privacy policy** — fatta: `web/privacy.html` collegata dal footer della landing e da ProfileScreen. URL per la console Play: https://tripautostrade.it/privacy.html (live dopo il merge su main)
+1. ✅ **Privacy policy** — fatta: `web/privacy.html` collegata dal footer della landing e da ProfileScreen. URL per la console Play: https://tripautostrade.it/privacy.html
 2. ✅ **Eliminazione account** — bottone in ProfileScreen con doppia conferma + Edge Function `delete-account` (verifica JWT, poi con service role elimina foto storage, segnalazioni fatte/ricevute, like dati/ricevuti, recensioni, preferiti, profilo, utente auth; poi signOut locale). **Deployata** su Supabase e verificata.
-3. **Account sviluppatore Play** (25 $, verifica identità) — ⚠️ account personali: serve **closed testing con 12+ tester per 14 giorni** prima della produzione; reclutare dai beta tester della landing
-4. **Build AAB**: `eas build --profile production --platform android` (profilo già pronto, autoIncrement attivo)
+3. ✅ **Account sviluppatore Play** e closed testing — completati
+4. ✅ **Build AAB**: `eas build --profile production --platform android` (profilo già pronto, autoIncrement attivo)
 5. ✅ **Store listing** — testi pronti in `assets/store/listing.md` (titolo 29/30, breve 72/80, lunga 2215/4000, keyword, categoria Travel & Local); feature graphic 1024×500 in `assets/store/feature-graphic.png` (rigenerabile con `scripts/gen_feature_graphic.py`); icona 512 da `assets/icon.png`. **Mancano solo gli screenshot dal telefono** — shot list e requisiti in `assets/store/screenshot-guide.md`
 6. ✅ **Data safety form + content rating** — risposte pronte in `assets/store/data-safety.md` e `content-rating.md`, da ricopiare in console. Eventuale `eas submit -p android` con service account Play
 7. ✅ **Eliminazione dati via web** — `web/elimina-account.html` (URL richiesto da Play): `https://tripautostrade.it/elimina-account.html`
