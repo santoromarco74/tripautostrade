@@ -774,6 +774,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    // Spazio per btnChiudi, che è in posizione assoluta nell'angolo
+    marginRight: 40,
   },
   pannelloNome: {
     fontSize: 22,
