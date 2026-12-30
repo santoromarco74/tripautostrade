@@ -29,6 +29,9 @@ import { haversineDistance, formatDistance } from '../utils/distance';
 import { supabase } from '../lib/supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFavorites } from '../context/FavoritesContext';
+import { useRequireAuth } from '../hooks/useRequireAuth';
+import { usePromemoriaSosta } from '../hooks/usePromemoriaSosta';
+import PromemoriaSosta from '../components/PromemoriaSosta';
 
 const CACHE_KEY = '@service_areas_cache';
 
@@ -90,6 +93,17 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const [featured, setFeatured] = useState<{ area: ServiceArea; titolo: string; testo: string } | null>(null);
   const mapRef = useRef<RNMapView>(null);
   const { isFavorite, toggleFavorite } = useFavorites();
+  const requireAuth = useRequireAuth();
+  const { areaDaRecensire, ricorda, dimentica } = usePromemoriaSosta();
+  const [altezzaPromemoria, setAltezzaPromemoria] = useState(0);
+
+  // Al ritorno dal navigatore il pannello dell'area è ancora aperto e
+  // coprirebbe il promemoria: lo chiudiamo quando è ora di chiedere
+  const idDaRecensire = areaDaRecensire?.id;
+  useEffect(() => {
+    if (idDaRecensire === undefined) return;
+    setSelectedArea((aperta) => (aperta?.id === idDaRecensire ? null : aperta));
+  }, [idDaRecensire]);
 
   // Area della settimana (voce editoriale, gestita da admin sul DB)
   useEffect(() => {
@@ -237,13 +251,18 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   // Scelta esplicita del navigatore: rende chiaro che si sta uscendo
   // dall'app (gli utenti confondevano la schermata di Maps con TripAutostrade)
   const handleNavigation = (area: ServiceArea) => {
+    const ricordaSosta = () => {
+      if (!location) return;
+      const { latitude, longitude } = location.coords;
+      ricorda(area, haversineDistance(latitude, longitude, area.latitude, area.longitude));
+    };
     Alert.alert(
       `Naviga verso ${area.name}`,
       "Stai per aprire un'app di navigazione esterna. Per tornare a TripAutostrade usa il tasto Indietro.",
       [
         { text: 'Annulla', style: 'cancel' },
-        { text: 'Waze', onPress: () => { apriWaze(area); } },
-        { text: 'Google Maps', onPress: () => { apriGoogleMaps(area); } },
+        { text: 'Waze', onPress: () => { apriWaze(area).then(ricordaSosta); } },
+        { text: 'Google Maps', onPress: () => { apriGoogleMaps(area).then(ricordaSosta); } },
       ]
     );
   };
@@ -283,6 +302,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       1000,
     );
   };
+
+  const promemoriaVisibile =
+    areaDaRecensire !== null && !selectedArea && !nearbyVisible && !searchFocused;
 
   return (
     <View style={styles.container}>
@@ -455,12 +477,24 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       {/* FAB "Vicino a te" */}
       {!selectedArea && !nearbyVisible && (
         <TouchableOpacity
-          style={styles.fabNearby}
+          style={[styles.fabNearby, promemoriaVisibile && { bottom: altezzaPromemoria + 32 }]}
           onPress={() => setNearbyVisible(true)}
           activeOpacity={0.85}
         >
           <Ionicons name="navigate" size={26} color="#fff" />
         </TouchableOpacity>
+      )}
+
+      {/* Promemoria dopo una navigazione: «Com'era la sosta?» */}
+      {promemoriaVisibile && (
+        <PromemoriaSosta
+          nomeArea={areaDaRecensire.name}
+          onScrivi={() => {
+            if (requireAuth()) navigation.navigate('AddReview', { area: areaDaRecensire });
+          }}
+          onRifiuta={dimentica}
+          onAltezza={setAltezzaPromemoria}
+        />
       )}
 
       {/* Bottom sheet aree più vicine */}
