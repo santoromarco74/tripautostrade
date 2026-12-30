@@ -154,6 +154,7 @@ supabase.from('profiles').update({ points: points + 10 }).eq('id', user.id)
 | `ReportModal` | `components/ReportModal.tsx` | Segnalazione contenuti inappropriati |
 | `SortFilterBar` | `components/SortFilterBar.tsx` | Ordinamento liste recensioni |
 | `SegmentedControl` | `components/SegmentedControl.tsx` | Tab interne (es. ActivityScreen) |
+| `PromemoriaSosta` | `components/PromemoriaSosta.tsx` | Card «Com'era la sosta?» in `HomeScreen` dopo una navigazione. Stato in `hooks/usePromemoriaSosta.ts`, regole sui tempi in `utils/promemoriaSosta.ts`. Non salvare mai la posizione dell'utente (vedi `privacy.html`) |
 
 ---
 

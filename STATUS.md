@@ -26,6 +26,7 @@ L'app è stata **accettata su Google Play** (28/12) e la nuova landing è su htt
 
 1. **Servono recensioni.** Al 18/12 ce ne sono **2** su 2720 aree: chi installa l'app trova quasi solo aree senza nulla da leggere. Meglio concentrarle su poche aree molto frequentate.
 2. **Controllare l'uso passato della chiave Google Maps**: è rimasta senza limiti e visibile nel repo dal 07/07 al 30/12. Guardare metriche e fatturazione del progetto Google Cloud che la contiene (vedi "Limiti noti").
+3. **Pubblicare il promemoria «Com'era la sosta?»** (solo JS, niente build): da `main` aggiornato, `eas update --channel production --platform android`. Il canale `production` è quello dell'app del Play Store; `preview` raggiunge solo gli APK di prova. Testato nel browser con mappa e GPS simulati, **non ancora su un telefono**.
 
 ### 📦 Sessione 29 luglio — l'app è navigabile senza account
 Cambio architetturale: prima `App.tsx` mostrava **solo** `LoginScreen` senza sessione (mappa, recensioni, tutto invisibile finché non si accedeva). Ora si naviga liberamente — mappa, schede area, recensioni, classifica sono pubbliche lato RLS (`security_rls.sql`, mai cambiata: il blocco era solo client-side). Login resta necessario solo per le azioni che scrivono dati: scrivere recensione, like, preferito, segnala/blocca, profilo. Ognuna di queste, se tentata senza sessione, ora reindirizza a Login invece di fallire in silenzio o restare nascosta (`hooks/useRequireAuth.ts`).
