@@ -19,12 +19,13 @@ L'app è stata **accettata su Google Play** (28/12) e la nuova landing è su htt
 | Profili | 3 (invariati al 18/12), tutti con `full_name` valorizzato |
 | Google Play | ✅ Accettata il 28/12. Descrizione online aggiornata il 30/12 (via il riferimento alla beta), identica a `listing.md` |
 | App dal Play Store | ✅ Provata il 30/12: **la mappa si carica** e il **reset password funziona** fino al cambio della password |
+| Chiave Google Maps | ✅ **Protetta il 30/12**: accetta solo l'app Android e solo *Maps SDK for Android*. Verificato: le richieste esterne vengono rifiutate e la mappa funziona |
 | Sito e dominio | ✅ Su vhosting con HTTPS; GitHub Pages **spento** il 29/12 |
 
 ### 🟠 Da fare adesso
 
 1. **Servono recensioni.** Al 18/12 ce ne sono **2** su 2720 aree: chi installa l'app trova quasi solo aree senza nulla da leggere. Meglio concentrarle su poche aree molto frequentate.
-2. **Controllare le restrizioni della chiave Google Maps** su Google Cloud Console. La mappa funziona nell'app del Play Store, ma non sappiamo se perché il SHA-1 di Play App Signing è già inserito o perché la chiave è senza restrizioni. Se è senza, va ristretta includendo **sia** il SHA-1 del keystore Expo **sia** quello di Play App Signing, poi riprovare la mappa.
+2. **Controllare l'uso passato della chiave Google Maps**: è rimasta senza limiti e visibile nel repo dal 07/07 al 30/12. Guardare metriche e fatturazione del progetto Google Cloud che la contiene (vedi "Limiti noti").
 
 ### 📦 Sessione 29 luglio — l'app è navigabile senza account
 Cambio architetturale: prima `App.tsx` mostrava **solo** `LoginScreen` senza sessione (mappa, recensioni, tutto invisibile finché non si accedeva). Ora si naviga liberamente — mappa, schede area, recensioni, classifica sono pubbliche lato RLS (`security_rls.sql`, mai cambiata: il blocco era solo client-side). Login resta necessario solo per le azioni che scrivono dati: scrivere recensione, like, preferito, segnala/blocca, profilo. Ognuna di queste, se tentata senza sessione, ora reindirizza a Login invece di fallire in silenzio o restare nascosta (`hooks/useRequireAuth.ts`).
@@ -57,7 +58,7 @@ Tutta la documentazione per la console è pronta in `assets/store/`, compilata d
 
 ### 🔴 I blocchi da non dimenticare per Play (dettagli in `play-checklist.md`)
 1. **Credenziali di test comunque necessarie**: l'app si naviga senza login, ma scrivere recensioni/like/preferiti/profilo richiede un account → creare `playreview@…` e compilare *Accesso all'app* con le istruzioni aggiornate (non più "tutte le funzioni richiedono login").
-2. **SHA-1 di Play App Signing sulla chiave Maps**: Google ri-firma l'AAB; se la chiave resta limitata al solo SHA-1 del keystore Expo, **in produzione la mappa è grigia per tutti**.
+2. ✅ **SHA-1 di Play App Signing sulla chiave Maps**: fatto il 30/12, la mappa funziona nell'app del Play Store.
 3. **Build nuova prima del rollout**: vedi sopra.
 
 ### 🧭 Decisione presa: routing per "Dove mi fermo?"
@@ -84,7 +85,7 @@ Gli script SQL sono nel repo ma vanno **eseguiti in Supabase SQL Editor** se non
 
 ### 🧱 Limiti noti
 - **"Leaked password protection"**: richiede piano Supabase **Pro** (warning Advisor accettato su free)
-- **Chiave Maps**: Google ri-firma l'AAB, quindi le restrizioni devono includere anche il SHA-1 di **Play App Signing** (da controllare, vedi §0)
+- **Chiave Maps**: sta nel progetto Google Cloud **Generative Language Client**, non in *Tripautostrade*: **non eliminare quel progetto**. Le restrizioni devono comprendere il package e gli SHA-1 di Play App Signing e del keystore EAS (`10:C3:D4:95:9A:80:2D:08:14:29:1A:D7:FE:6C:56:48:D4:3C:28:77`). Se cambia la firma va aggiunto il nuovo SHA-1, altrimenti la mappa diventa grigia; per usare altri servizi Google (es. Directions) serve una chiave separata
 - **~1900 aree** con nome generico "Area di servizio" (limite OSM)
 - **Supabase free**: va in pausa dopo 7 giorni di bassa attività. Il workflow `.github/workflows/supabase-keepalive.yml` fa 3 query reali (service_areas, reviews, profiles) ogni 6 ore. La prima versione (07/11, una query ogni 3 giorni) non è bastata: progetto in pausa il 19/11 e il 02/12 nonostante ping riusciti 3-4 giorni prima. Supabase non pubblica la soglia ("qualche richiesta al giorno", senza garanzie): **l'unica garanzia è il piano Pro**, o traffico reale degli utenti dopo il lancio. Il job **previene** la pausa ma non la annulla: se è già in pausa il job diventa rosso (email da GitHub) e il progetto va riattivato dalla dashboard. ⚠️ GitHub disattiva i workflow programmati dei repo pubblici dopo 60 giorni senza commit (manda prima un'email): in quel caso basta riattivarlo dalla tab Actions
 
@@ -143,7 +144,7 @@ Percorso seguito, tenuto come riferimento:
 
 ### Checklist sicurezza pre-Play
 - ✅ **`scripts/security_rls.sql` ESEGUITO** (14/07): RLS attivata su `reviews` (era disattivata — chiunque poteva forgiare/modificare recensioni); `points` non più scrivibile dal client (`update_user_points` SECURITY DEFINER, revoke UPDATE su `profiles`, grant solo `push_token`). Verificato.
-- ⚠️ **Ristringere la chiave Google Maps** (`AIza…` in `app.json`) su Google Cloud Console: Application restrictions → Android (package `com.santoromarco74.tripautostrade` + SHA-1 del keystore **e** di Play App Signing) + API restrictions → solo "Maps SDK for Android" — **da controllare** (vedi §0)
+- ✅ **Chiave Google Maps ristretta** (30/12): app Android + solo "Maps SDK for Android" (dettagli in "Limiti noti")
 - ⚠️ Verificare policy Storage bucket `review-photos`: upload solo autenticati, lettura pubblica ok
 - ⚠️ Supabase Auth: attivare "Leaked password protection" + lunghezza minima password ≥8
 - ✅ già ok: nessun segreto nel repo, `service_role` solo lato Edge Functions, `delete-account` verifica JWT, Sentry `sendDefaultPii:false`, posizione solo on-device
