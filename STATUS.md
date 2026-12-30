@@ -1,11 +1,11 @@
 # STATUS.md — Stato del progetto e ripartenza
 
 > Documento di handoff per la prossima sessione di sviluppo.
-> Ultimo aggiornamento: 29 dicembre 2026. Leggere insieme a `CLAUDE.md` (regole tecniche).
+> Ultimo aggiornamento: 30 dicembre 2026. Leggere insieme a `CLAUDE.md` (regole tecniche).
 
 ---
 
-## 0. Ripartenza rapida (agg. 29 dicembre 2026)
+## 0. Ripartenza rapida (agg. 30 dicembre 2026)
 
 ### 📍 Dove siamo: app su Google Play, nuovo sito online
 
@@ -17,14 +17,14 @@ L'app è stata **accettata su Google Play** (28/12) e la nuova landing è su htt
 | Aree di servizio | **2720** (conferma definitiva: "oltre 2.700" in `listing.md` è corretto) |
 | Recensioni nel DB | ⚠️ **2** visibili al 18/12 (erano 0 al 24/10): ancora poche per i nuovi utenti |
 | Profili | 3 (invariati al 18/12), tutti con `full_name` valorizzato |
-| Google Play | ✅ Accettata il 28/12: il closed testing non è più un blocco |
+| Google Play | ✅ Accettata il 28/12. Descrizione online aggiornata il 30/12 (via il riferimento alla beta), identica a `listing.md` |
+| App dal Play Store | ✅ Provata il 30/12: **la mappa si carica** e il **reset password funziona** fino al cambio della password |
 | Sito e dominio | ✅ Su vhosting con HTTPS; GitHub Pages **spento** il 29/12 |
 
 ### 🟠 Da fare adesso
 
-1. **Provare il reset password dall'app** (versione Play Store) fino a cambiare davvero la password: con il nuovo sito non è ancora stato provato. Se il link nell'email non apre la pagina giusta, aggiungere `https://tripautostrade.it/reset-password.html` in Supabase → Authentication → URL Configuration → Redirect URLs.
-2. **Play App Signing**: aggiungere il SHA-1 alle restrizioni della chiave Google Maps (vedi "Limiti noti"), se la chiave è già ristretta la mappa può non caricarsi nell'app installata dal Play Store.
-3. **Servono recensioni.** Al 18/12 ce ne sono **2** su 2720 aree: chi installa l'app trova quasi solo aree senza nulla da leggere. Meglio concentrarle su poche aree molto frequentate.
+1. **Servono recensioni.** Al 18/12 ce ne sono **2** su 2720 aree: chi installa l'app trova quasi solo aree senza nulla da leggere. Meglio concentrarle su poche aree molto frequentate.
+2. **Controllare le restrizioni della chiave Google Maps** su Google Cloud Console. La mappa funziona nell'app del Play Store, ma non sappiamo se perché il SHA-1 di Play App Signing è già inserito o perché la chiave è senza restrizioni. Se è senza, va ristretta includendo **sia** il SHA-1 del keystore Expo **sia** quello di Play App Signing, poi riprovare la mappa.
 
 ### 📦 Sessione 29 luglio — l'app è navigabile senza account
 Cambio architetturale: prima `App.tsx` mostrava **solo** `LoginScreen` senza sessione (mappa, recensioni, tutto invisibile finché non si accedeva). Ora si naviga liberamente — mappa, schede area, recensioni, classifica sono pubbliche lato RLS (`security_rls.sql`, mai cambiata: il blocco era solo client-side). Login resta necessario solo per le azioni che scrivono dati: scrivere recensione, like, preferito, segnala/blocca, profilo. Ognuna di queste, se tentata senza sessione, ora reindirizza a Login invece di fallire in silenzio o restare nascosta (`hooks/useRequireAuth.ts`).
@@ -78,13 +78,13 @@ Gli script SQL sono nel repo ma vanno **eseguiti in Supabase SQL Editor** se non
 - ✅ eseguiti e verificati: `review_moderation.sql`, `blocked_users.sql`, dedup 1° passaggio
 - ❓ **da confermare/eseguire**: `supabase_advisor_fixes.sql`, `review_pagelle.sql`, `editorial.sql`, `service_areas_dedup.sql` (2° passaggio "Area di"), `security_rls.sql`/`storage_security.sql` (dovrebbero essere già fatti dai test sicurezza)
 - **`notify-report`**: deploy Edge Function + secrets `ADMIN_USER_ID` (id profilo Marco) + `NOTIFY_REPORT_SECRET` + webhook su `review_reports` con header `x-webhook-secret`
-- **Dominio tripautostrade.it** — DNS e HTTPS ora su vhosting (vedi §1); resta da confermare **Supabase → Auth → Redirect URLs**: aggiungi `https://tripautostrade.it/reset-password.html` (senza questo il reset password si rompe)
+- **Dominio tripautostrade.it** — DNS e HTTPS ora su vhosting (vedi §1); reset password verificato dall'app il 30/12
 - **`eas update --channel preview --platform android`** per distribuire tutto il JS (UI, pagelle, moderazione, blocco, area settimana, link dominio) agli utenti
 - Impostare la prima "Area della settimana" (istruzioni in `scripts/editorial.sql`)
 
 ### 🧱 Limiti noti
 - **"Leaked password protection"**: richiede piano Supabase **Pro** (warning Advisor accettato su free)
-- **Su Play**: aggiungere il SHA-1 di **Play App Signing** alle restrizioni chiave Maps (Google ri-firma l'AAB)
+- **Chiave Maps**: Google ri-firma l'AAB, quindi le restrizioni devono includere anche il SHA-1 di **Play App Signing** (da controllare, vedi §0)
 - **~1900 aree** con nome generico "Area di servizio" (limite OSM)
 - **Supabase free**: va in pausa dopo 7 giorni di bassa attività. Il workflow `.github/workflows/supabase-keepalive.yml` fa 3 query reali (service_areas, reviews, profiles) ogni 6 ore. La prima versione (07/11, una query ogni 3 giorni) non è bastata: progetto in pausa il 19/11 e il 02/12 nonostante ping riusciti 3-4 giorni prima. Supabase non pubblica la soglia ("qualche richiesta al giorno", senza garanzie): **l'unica garanzia è il piano Pro**, o traffico reale degli utenti dopo il lancio. Il job **previene** la pausa ma non la annulla: se è già in pausa il job diventa rosso (email da GitHub) e il progetto va riattivato dalla dashboard. ⚠️ GitHub disattiva i workflow programmati dei repo pubblici dopo 60 giorni senza commit (manda prima un'email): in quel caso basta riattivarlo dalla tab Actions
 
@@ -111,7 +111,7 @@ L'app è **distribuita e operativa** su dispositivi reali. Tutta la filiera è v
 - **Aggiornamenti OTA**: EAS Update attivo, canale `preview` — i fix JS/asset si distribuiscono con `eas update --channel preview --platform android --message "..."` (gli utenti li ricevono al secondo riavvio). Build nuova solo per moduli nativi
 - **Notifiche push**: funzionanti (like → push all'autore). Catena: `lib/pushNotifications.ts` → `profiles.push_token` → Database Webhook su `review_likes` → Edge Function `notify-like` → Expo Push/FCM
 - **Crash reporting**: Sentry attivo (DSN in `lib/sentry.ts`); upload sourcemap disattivato via `SENTRY_DISABLE_AUTO_UPLOAD` in `eas.json` (stack trace non simbolizzati — accettato per ora)
-- **Reset password**: link in LoginScreen → email Supabase → `web/reset-password.html` (redirect URL configurato in Supabase Auth)
+- **Reset password**: link in LoginScreen → email Supabase → `web/reset-password.html` (verificato dall'app del Play Store il 30/12)
 - **Database**: **2809 aree di servizio** (deduplicate il 14/07, da 3024; seed OpenStreetMap `scripts/seed_service_areas.sql`, idempotente anche per prossimità). ~1900 hanno ancora nome generico "Area di servizio" (OSM non ne ha uno migliore — vedi §4)
 
 ### Feature dell'app oggi
@@ -143,7 +143,7 @@ Percorso seguito, tenuto come riferimento:
 
 ### Checklist sicurezza pre-Play
 - ✅ **`scripts/security_rls.sql` ESEGUITO** (14/07): RLS attivata su `reviews` (era disattivata — chiunque poteva forgiare/modificare recensioni); `points` non più scrivibile dal client (`update_user_points` SECURITY DEFINER, revoke UPDATE su `profiles`, grant solo `push_token`). Verificato.
-- ⚠️ **Ristringere la chiave Google Maps** (`AIza…` in `app.json`) su Google Cloud Console: Application restrictions → Android (package `com.santoromarco74.tripautostrade` + SHA-1 keystore) + API restrictions → solo "Maps SDK for Android" — **ancora da fare**
+- ⚠️ **Ristringere la chiave Google Maps** (`AIza…` in `app.json`) su Google Cloud Console: Application restrictions → Android (package `com.santoromarco74.tripautostrade` + SHA-1 del keystore **e** di Play App Signing) + API restrictions → solo "Maps SDK for Android" — **da controllare** (vedi §0)
 - ⚠️ Verificare policy Storage bucket `review-photos`: upload solo autenticati, lettura pubblica ok
 - ⚠️ Supabase Auth: attivare "Leaked password protection" + lunghezza minima password ≥8
 - ✅ già ok: nessun segreto nel repo, `service_role` solo lato Edge Functions, `delete-account` verifica JWT, Sentry `sendDefaultPii:false`, posizione solo on-device
